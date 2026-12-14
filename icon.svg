@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="110" fill="#ef2b2d"/>
+  <rect y="256" width="512" height="256" fill="#009e49"/>
+  <polygon points="256,110 288,210 395,210 308,275 340,380 256,315 172,380 204,275 117,210 224,210" fill="#fcd116"/>
+  <text x="256" y="465" font-size="52" font-weight="900" fill="white" text-anchor="middle" font-family="sans-serif">FASO AI</text>
+</svg>

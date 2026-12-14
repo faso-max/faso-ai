@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0b0f19">
+    <title>Faso AI — Studio Créatif</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg">
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --card-bg: #151c2c;
+            --card-active: #1e293b;
+            --faso-red: #ef2b2d;
+            --faso-green: #009e49;
+            --faso-gold: #fcd116;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #263147;
+        }
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0; padding: 0;
+            padding-bottom: 80px;
+            min-height: 100vh;
+        }
+        header {
+            background: linear-gradient(180deg, #131a29 0%, var(--bg-dark) 100%);
+            padding: 16px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky; top: 0; z-index: 10;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .logo-badge {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: linear-gradient(135deg, var(--faso-red) 50%, var(--faso-green) 50%);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: var(--faso-gold);
+            box-shadow: 0 2px 10px rgba(0, 158, 73, 0.3);
+        }
+        .brand h1 { margin: 0; font-size: 1.3rem; font-weight: 800; letter-spacing: 0.5px; }
+        .brand span { color: var(--faso-gold); }
+        .status-pill {
+            font-size: 0.72rem; background-color: rgba(252, 209, 22, 0.15);
+            color: var(--faso-gold); padding: 4px 10px; border-radius: 20px;
+            border: 1px solid rgba(252, 209, 22, 0.3); font-weight: 600;
+        }
+        .container { padding: 16px; max-width: 540px; margin: 0 auto; }
+        .screen { display: none; animation: fadeIn 0.2s ease-in-out; }
+        .screen.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title {
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.8px;
+            color: var(--text-muted); margin: 8px 0 12px 0; font-weight: 700;
+        }
+        .tools-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .tool-btn {
+            background-color: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 14px; padding: 12px 8px; color: var(--text-main);
+            display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+        }
+        .tool-btn.selected { border-color: var(--faso-gold); background-color: rgba(252, 209, 22, 0.08); }
+        .tool-btn:active { transform: scale(0.96); }
+        .tool-icon { font-size: 1.4rem; }
+        .tool-label { font-size: 0.78rem; font-weight: 600; }
+        .studio-card { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+        textarea {
+            width: 100%; background-color: var(--bg-dark); border: 1px solid var(--border-color);
+            color: var(--text-main); border-radius: 12px; padding: 12px;
+            font-size: 0.95rem; min-height: 110px; resize: none; font-family: inherit; margin-bottom: 12px;
+        }
+        textarea:focus { outline: none; border-color: var(--faso-green); }
+        .btn-generate {
+            width: 100%; background: linear-gradient(90deg, var(--faso-green), #00b856);
+            color: white; border: none; padding: 14px; border-radius: 12px;
+            font-size: 1rem; font-weight: 700; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-generate:active { transform: scale(0.98); }
+        .result-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .action-mini { background-color: var(--card-active); border: 1px solid var(--border-color); color: var(--text-main); padding: 6px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; }
+        .result-output {
+            background-color: var(--bg-dark); border: 1px dashed var(--border-color);
+            border-radius: 12px; padding: 14px; min-height: 110px;
+            font-size: 0.92rem; line-height: 1.55; color: var(--text-muted); white-space: pre-wrap;
+        }
+        .history-item { background-color: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+        .history-tag { display: inline-block; font-size: 0.72rem; color: var(--faso-gold); background: rgba(252, 209, 22, 0.1); padding: 3px 8px; border-radius: 6px; margin-bottom: 6px; font-weight: 600; }
+        .history-prompt { font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+        .history-text { font-size: 0.85rem; color: var(--text-muted); }
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background-color: #111726; border-top: 1px solid var(--border-color);
+            display: flex; justify-content: space-around; padding: 10px 0; z-index: 20;
+        }
+        .nav-item {
+            background: none; border: none; color: var(--text-muted);
+            display: flex; flex-direction: column; align-items: center; gap: 4px;
+            font-size: 0.75rem; font-weight: 600; cursor: pointer;
+        }
+        .nav-item.active { color: var(--faso-gold); }
+        .nav-icon { font-size: 1.3rem; }
+    </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">★</div>
+    <h1>Faso <span>AI</span></h1>
+  </div>
+  <div class="status-pill">🇧🇫 Burkina</div>
+</header>
+
+<div class="container">
+  <!-- ECRAN STUDIO -->
+  <div id="screen-studio" class="screen active">
+    <p class="section-title">Choisis un outil</p>
+    <div class="tools-grid">
+      <button class="tool-btn selected" onclick="selectTool(this,'Texte')"><span class="tool-icon">✍️</span><span class="tool-label">Texte</span></button>
+      <button class="tool-btn" onclick="selectTool(this,'Idée Business')"><span class="tool-icon">💡</span><span class="tool-label">Business</span></button>
+      <button class="tool-btn" onclick="selectTool(this,'Post')"><span class="tool-icon">📱</span><span class="tool-label">Post</span></button>
+      <button class="tool-btn" onclick="selectTool(this,'Lettre')"><span class="tool-icon">📄</span><span class="tool-label">Lettre</span></button>
+      <button class="tool-btn" onclick="selectTool(this,'Histoire')"><span class="tool-icon">📖</span><span class="tool-label">Histoire</span></button>
+      <button class="tool-btn" onclick="selectTool(this,'Traduction')"><span class="tool-icon">🌍</span><span class="tool-label">Traduction</span></button>
+    </div>
+
+    <div class="studio-card">
+      <p class="section-title" id="toolTitle">Outil : Texte</p>
+      <textarea id="promptInput" placeholder="Écris ici ce que tu veux... Ex: Écris un post pour vendre des jus de bissap à Ouaga"></textarea>
+      <button class="btn-generate" onclick="generer()">✨ Générer</button>
+    </div>
+
+    <div class="studio-card">
+      <div class="result-header">
+        <p class="section-title" style="margin:0">Résultat</p>
+        <button class="action-mini" onclick="copier()">📋 Copier</button>
+      </div>
+      <div class="result-output" id="resultOutput">Ton résultat va apparaître ici...</div>
+    </div>
+  </div>
+
+  <!-- ECRAN HISTORIQUE -->
+  <div id="screen-history" class="screen">
+    <p class="section-title">Mon Historique</p>
+    <div id="historyList">
+      <div class="history-item">
+        <span class="history-tag">Exemple</span>
+        <div class="history-prompt">Bienvenue sur Faso AI</div>
+        <div class="history-text">Tes créations vont apparaître ici.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ECRAN PROFIL -->
+  <div id="screen-profil" class="screen">
+    <div class="studio-card" style="text-align:center">
+      <div style="font-size:50px">🇧🇫</div>
+      <h2 style="margin:10px 0 5px">Faso AI</h2>
+      <p style="color:var(--text-muted);margin:0">Studio Créatif du Burkina Faso</p>
+      <p style="margin-top:15px;font-size:0.9rem">Version 1.0 - Fait à Ouagadougou</p>
+    </div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" onclick="showScreen('studio',this)"><span class="nav-icon">🏠</span>Studio</button>
+  <button class="nav-item" onclick="showScreen('history',this)"><span class="nav-icon">🕘</span>Historique</button>
+  <button class="nav-item" onclick="showScreen('profil',this)"><span class="nav-icon">👤</span>Profil</button>
+</nav>
+
+<script>
+let currentTool = 'Texte';
+function showScreen(name, btn){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function selectTool(btn, tool){
+  currentTool = tool;
+  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.getElementById('toolTitle').textContent = 'Outil : ' + tool;
+}
+function generer(){
+  let input = document.getElementById('promptInput').value.trim();
+  if(!input){ alert('Écris quelque chose d’abord !'); return; }
+  let result = '🇧🇫 FASO AI - ' + currentTool + '\n\nVoici une idée pour : "' + input + '"\n\n1. Commence fort, parle de Ouaga et du Burkina.\n2. Explique ton idée simplement.\n3. Termine avec un appel à l’action : "Contacte-moi !"\n\nTu peux copier ce texte et le modifier. Bientôt, la vraie IA sera branchée ici !';
+  document.getElementById('resultOutput').textContent = result;
+  let div = document.createElement('div');
+  div.className = 'history-item';
+  div.innerHTML = '<span class="history-tag">'+currentTool+'</span><div class="history-prompt">'+input+'</div><div class="history-text">'+result.substring(0,120)+'...</div>';
+  document.getElementById('historyList').prepend(div);
+}
+function copier(){
+  let txt = document.getElementById('resultOutput').textContent;
+  navigator.clipboard.writeText(txt).then(()=>alert('Copié !'));
+}
+</script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
+</body>
+</html>
