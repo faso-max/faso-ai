@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faso AI 🇧🇫 - Ton Assistant Burkinabè</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#009739,#EF2B2D,#FCDC00);padding:15px;text-align:center}
+header h1{font-size:24px;text-shadow:0 2px 5px #000}
+header p{font-size:13px;opacity:.9}
+#suggestions{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#suggestions button{white-space:nowrap;background:#222;color:#FCDC00;border:1px solid #444;padding:8px 12px;border-radius:20px;font-size:13px}
+#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 14px;border-radius:15px;line-height:1.5;font-size:15px;white-space:pre-wrap}
+.user{background:#009739;align-self:flex-end;border-bottom-right-radius:5px}
+.ai{background:#1e1e1e;border:1px solid #333;align-self:flex-start;border-bottom-left-radius:5px}
+.ai b{color:#FCDC00}
+#inputZone{display:flex;gap:8px;padding:12px;background:#1a1a1a;border-top:1px solid #333}
+#question{flex:1;padding:13px;border-radius:25px;border:none;outline:none;font-size:15px}
+#btn{background:#EF2B2D;color:#fff;border:none;padding:0 20px;border-radius:25px;font-weight:bold;font-size:15px}
+#btn:disabled{background:#555}
+.typing{font-style:italic;opacity:.7}
+</style>
+</head>
+<body>
+<header>
+<h1>🇧🇫 FASO AI</h1>
+<p>Ton assistant intelligent • 100% Burkinabè • Gratuit</p>
+</header>
+<div id="suggestions">
+<button onclick="poser('Qui est Thomas Sankara ?')">Thomas Sankara</button>
+<button onclick="poser('Raconte-moi l’histoire du Burkina Faso')">Histoire du Burkina</button>
+<button onclick="poser('Comment faire du tô ?')">Recette du Tô</button>
+<button onclick="poser('Aide-moi à réviser mes cours')">Aide Devoirs</button>
+<button onclick="poser('Donne-moi une idée de business à Ouaga')">Business à Ouaga</button>
+</div>
+<div id="chat">
+<div class="msg ai">Salut ! 👋 Je suis <b>Faso AI</b>, ta vraie intelligence artificielle.<br><br>Pose-moi n'importe quelle question. Attention : version gratuite = 1 question toutes les 45 secondes.<br><br>Qu'est-ce que je peux faire pour toi ? 🇧🇫</div>
+</div>
+<div id="inputZone">
+<input id="question" placeholder="Pose ta question ici..." onkeypress="if(event.key==='Enter') envoyer()">
+<button id="btn" onclick="envoyer()">➤</button>
+</div>
+<script>
+let dernierEnvoi = 0;
+function poser(q){ document.getElementById('question').value=q; envoyer(); }
+async function envoyer(){
+  let input=document.getElementById('question');
+  let btn=document.getElementById('btn');
+  let q=input.value.trim();
+  if(!q) return;
+  let maintenant = Date.now();
+  let reste = 45 - Math.floor((maintenant - dernierEnvoi)/1000);
+  if(dernierEnvoi !== 0 && reste > 0){
+    alert("Attends encore " + reste + " secondes, c'est la limite gratuite 🙏");
+    return;
+  }
+  dernierEnvoi = maintenant;
+  let chat=document.getElementById('chat');
+  chat.innerHTML+='<div class="msg user">'+q+'</div>';
+  input.value='';
+  btn.disabled=true;
+  let load=document.createElement('div');
+  load.className='msg ai typing';
+  load.innerText='Faso AI réfléchit...';
+  chat.appendChild(load);
+  chat.scrollTop=chat.scrollHeight;
+  try{
+    let prompt="Tu es Faso AI, un assistant burkinabè sympa, qui parle français simple et clair. Tu connais bien le Burkina Faso, Ouagadougou, Thomas Sankara, la culture moaga. Réponds de façon courte et utile. Question : "+q;
+    let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
+    let texte=await res.text();
+    if(texte.includes("Free limit") || texte.includes("limit")){
+      load.innerText="⏳ Attends 45 secondes et réessaie, c'est la limite gratuite. Réessaie dans 1 minute.";
+    } else {
+      load.classList.remove('typing');
+      load.innerText=texte;
+    }
+  }catch(e){
+    load.innerText="Désolé, problème de connexion. Vérifie ton internet et réessaie. 🙏";
+  }
+  btn.disabled=false;
+  chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
