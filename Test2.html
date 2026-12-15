@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test Vraie IA - Faso AI</title>
+<style>
+body{font-family:Arial;background:#111;color:white;text-align:center;padding:20px}
+textarea{width:90%;height:80px;border-radius:10px;padding:10px;font-size:16px}
+button{background:#00e676;color:black;padding:15px 25px;border:none;border-radius:10px;font-size:18px;font-weight:bold;margin-top:10px}
+#reponse{background:white;color:black;padding:15px;border-radius:10px;margin-top:20px;text-align:left;min-height:100px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<h1>Faso AI - Vraie IA</h1>
+<p>Pose ta question :</p>
+<textarea id="question">Qui est Thomas Sankara ?</textarea><br>
+<button onclick="demander()">Demander à la Vraie IA</button>
+<div id="reponse">La réponse va s'afficher ici...</div>
+<script>
+async function demander(){
+  let q = document.getElementById('question').value;
+  let div = document.getElementById('reponse');
+  div.innerText = "Faso AI réfléchit...";
+  try{
+    let res = await fetch("https://text.pollinations.ai/" + encodeURIComponent(q));
+    let texte = await res.text();
+    div.innerText = texte;
+  }catch(e){
+    div.innerText = "Erreur : " + e.message;
+  }
+}
+</script>
+</body>
+</html>
