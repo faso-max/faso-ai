@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faso AI 🇧🇫</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#009739,#EF2B2D,#FCDC00);padding:16px;text-align:center}
+header h1{font-size:26px}
+#sug{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#sug button{white-space:nowrap;background:#222;color:#FCDC00;border:1px solid #444;padding:8px 12px;border-radius:20px}
+#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:15px;line-height:1.6;font-size:15px;white-space:pre-wrap}
+.user{background:#009739;align-self:flex-end}
+.ai{background:#1e1e1e;border:1px solid #333;align-self:flex-start}
+#zone{display:flex;gap:8px;padding:12px;background:#1a1a1a}
+#q{flex:1;padding:13px;border-radius:25px;border:none;outline:none;font-size:15px}
+#btn{background:#EF2B2D;color:#fff;border:none;padding:0 20px;border-radius:25px;font-weight:bold;font-size:16px}
+</style>
+</head>
+<body>
+<header><h1>🇧🇫 FASO AI</h1><p>Ton assistant • 100% Burkinabè • Gratuit • Sans limite</p></header>
+<div id="sug">
+<button onclick="poser('Qui est Thomas Sankara ?')">Thomas Sankara</button>
+<button onclick="poser('Histoire du Burkina Faso')">Histoire du Burkina</button>
+<button onclick="poser('Comment faire du tô ?')">Recette du Tô</button>
+<button onclick="poser('Aide-moi à réviser mes cours')">Aide Devoirs</button>
+<button onclick="poser('Idée de business à Ouaga')">Business à Ouaga</button>
+</div>
+<div id="chat"><div class="msg ai">Salut ! 👋 Je suis Faso AI.
+
+Pose-moi une question, je réponds tout de suite, sans attendre. 🇧🇫</div></div>
+<div id="zone"><input id="q" placeholder="Pose ta question..." onkeypress="if(event.key==='Enter') envoyer()"><button id="btn" onclick="envoyer()">➤</button></div>
+<script>
+function poser(x){document.getElementById('q').value=x;envoyer();}
+function repondre(q){
+q=q.toLowerCase();
+if(q.includes("sankara")) return "Thomas Sankara (1949-1987) est le père de la révolution burkinabè. Président de 1983 à 1987. Il a renommé la Haute-Volta en Burkina Faso = Pays des Hommes Intègres. Il a lutté pour les femmes, l'éducation, l'indépendance et contre la corruption. On l'appelle le Che Guevara africain.";
+if(q.includes("burkina")||q.includes("histoire")) return "Le Burkina Faso, ancienne Haute-Volta, est en Afrique de l'Ouest. Capitale : Ouagadougou. Indépendant le 5 août 1960. Renommé Burkina Faso en 1984 par Sankara. Connu pour le FESPACO, le cinéma, et sa culture : Mossi, Bobo, Peul, Gourmantché.";
+if(q.includes("tô")||q.includes("to ")||q.includes("recette")) return "Pour le Tô : 1) Fais bouillir l'eau avec sel. 2) Verse la farine de maïs petit à petit en remuant fort. 3) Remue 10-15 min jusqu'à épais. 4) Sers avec sauce gombo, sauce feuille ou sauce arachide. C'est le plat national !";
+if(q.includes("bonjour")||q.includes("bonsoir")||q.includes("salut")||q.includes("ça va")) return "Bonsoir ! 👋 Ça va bien, merci. Et toi ? Pose-moi une question sur Sankara, l'histoire, le tô, les cours ou le business à Ouaga.";
+if(q.includes("business")||q.includes("ouaga")||q.includes("argent")||q.includes("commerce")) return "Idées business à Ouaga : 1) Jus bissap / gingembre. 2) Recharge et transfert mobile. 3) Vente en ligne sur WhatsApp / TikTok. 4) Petite restauration (brochettes, attiéké). Commence petit, sois régulier, et mets un peu d'argent de côté chaque jour.";
+if(q.includes("cours")||q.includes("devoir")||q.includes("réviser")||q.includes("école")) return "Pour bien réviser : 1) Lis ton cours à voix haute. 2) Écris les points importants sur un papier. 3) Fais des petits exercices. 4) Révise 30 min, pause 5 min. Dis-moi quelle matière tu révises : maths, français, histoire, SVT ?";
+if(q.includes("merci")) return "De rien ! 🙏 C'est Faso AI, toujours là pour toi. Pose-moi une autre question si tu veux.";
+return "Bonne question ! Je suis Faso AI version 100% Burkina. Je connais très bien : Sankara, l'histoire du Burkina, le tô, les devoirs, et le business à Ouaga. Pose-moi une question sur un de ces sujets, je te réponds tout de suite. 🇧🇫";
+}
+function envoyer(){
+let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;
+let chat=document.getElementById('chat');
+chat.innerHTML+='<div class="msg user">'+q+'</div>';inp.value='';
+let a=document.createElement('div');a.className='msg ai';a.innerText='Faso AI réfléchit...';chat.appendChild(a);chat.scrollTop=chat.scrollHeight;
+setTimeout(()=>{a.innerText=repondre(q);chat.scrollTop=chat.scrollHeight;},500);
+}
+</script>
+</body>
+</html>
