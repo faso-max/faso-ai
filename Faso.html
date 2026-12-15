@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faso AI 🇧🇫</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#009739,#EF2B2D,#FCDC00);padding:16px;text-align:center}
+header h1{font-size:26px;text-shadow:0 2px 5px #000}
+header p{font-size:13px}
+#sug{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#sug button{white-space:nowrap;background:#222;color:#FCDC00;border:1px solid #444;padding:8px 12px;border-radius:20px;font-size:13px}
+#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 14px;border-radius:15px;line-height:1.5;font-size:15px;white-space:pre-wrap}
+.user{background:#009739;align-self:flex-end}
+.ai{background:#1e1e1e;border:1px solid #333;align-self:flex-start}
+#zone{display:flex;gap:8px;padding:12px;background:#1a1a1a}
+#q{flex:1;padding:13px;border-radius:25px;border:none;outline:none;font-size:15px}
+#btn{background:#EF2B2D;color:#fff;border:none;padding:0 20px;border-radius:25px;font-weight:bold;font-size:16px}
+</style>
+</head>
+<body>
+<header><h1>🇧🇫 FASO AI</h1><p>Ton assistant intelligent • 100% Burkinabè • Gratuit</p></header>
+<div id="sug">
+<button onclick="poser('Qui est Thomas Sankara ?')">Thomas Sankara</button>
+<button onclick="poser('Histoire du Burkina Faso')">Histoire du Burkina</button>
+<button onclick="poser('Comment faire du tô ?')">Recette du Tô</button>
+<button onclick="poser('Aide-moi à réviser mes cours')">Aide Devoirs</button>
+<button onclick="poser('Idée de business à Ouaga')">Business à Ouaga</button>
+</div>
+<div id="chat"><div class="msg ai">Salut ! 👋 Je suis <b>Faso AI</b>.<br><br>Pose-moi 1 question, j'attends 45 sec entre chaque question (limite gratuite).<br><br>Tu veux quoi aujourd'hui ? 🇧🇫</div></div>
+<div id="zone"><input id="q" placeholder="Pose ta question..." onkeypress="if(event.key==='Enter') envoyer()"><button id="btn" onclick="envoyer()">➤</button></div>
+<script>
+let last=0;
+function poser(x){document.getElementById('q').value=x;envoyer();}
+async function envoyer(){
+let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;
+let now=Date.now();let reste=45-Math.floor((now-last)/1000);
+if(last!==0&&reste>0){alert("Attends encore "+reste+" sec 🙏");return;}
+last=now;let chat=document.getElementById('chat');
+chat.innerHTML+='<div class="msg user">'+q+'</div>';inp.value='';
+let load=document.createElement('div');load.className='msg ai';load.innerText='Faso AI réfléchit...';chat.appendChild(load);chat.scrollTop=chat.scrollHeight;
+try{
+let prompt="Tu es Faso AI, assistant burkinabè sympa, français simple, connais Burkina, Ouaga, Sankara. Réponds court et utile. Question: "+q;
+let res=await fetch("https://text.pollinations.ai/"+encodeURIComponent(prompt)+"?model=openai");
+let t=await res.text();
+if(t.includes("Free limit")||t.includes("limit")){load.innerText="⏳ Attends 45 secondes et réessaie.";}
+else{load.innerText=t;}
+}catch(e){load.innerText="Problème de connexion, réessaie. 🙏";}
+chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
