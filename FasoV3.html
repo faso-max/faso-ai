@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faso AI V3 🇧🇫</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#009739,#EF2B2D,#FCDC00);padding:16px;text-align:center}
+header h1{font-size:26px;text-shadow:0 2px 5px #000}
+#modes{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#modes button{white-space:nowrap;background:#222;color:#FCDC00;border:1px solid #444;padding:8px 12px;border-radius:20px;font-size:13px}
+#modes button.active{background:#EF2B2D;color:#fff}
+#sug{display:flex;gap:8px;overflow-x:auto;padding:0 10px 10px}
+#sug button{white-space:nowrap;background:#1a1a1a;color:#fff;border:1px solid #333;padding:8px 12px;border-radius:20px;font-size:13px}
+#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 14px;border-radius:15px;line-height:1.5;font-size:15px;white-space:pre-wrap}
+.user{background:#009739;align-self:flex-end}
+.ai{background:#1e1e1e;border:1px solid #333;align-self:flex-start}
+#zone{display:flex;gap:8px;padding:12px;background:#1a1a1a}
+#q{flex:1;padding:13px;border-radius:25px;border:none;outline:none;font-size:15px}
+#btn,#mic{background:#EF2B2D;color:#fff;border:none;padding:0 18px;border-radius:25px;font-weight:bold;font-size:16px}
+#mic{background:#009739}
+</style>
+</head>
+<body>
+<header><h1>🇧🇫 FASO AI V3</h1><p id="hello">LOT 2 : Traduction • Prix Marché • Culture Faso</p></header>
+<div id="modes">
+<button id="mNormal" class="active" onclick="setMode('normal')">Normal</button>
+<button id="mTrad" onclick="setMode('trad')">🌍 Traduction</button>
+<button id="mPrix" onclick="setMode('prix')">🛒 Prix Marché</button>
+<button id="mCulture" onclick="setMode('culture')">🎭 Culture Faso</button>
+<button id="mGriot" onclick="setMode('griot')">🎤 Griot</button>
+<button id="mSankara" onclick="setMode('sankara')">✊ Sankara</button>
+</div>
+<div id="sug">
+<button onclick="poser('Traduis Bonjour en Mooré')">Bonjour en Mooré</button>
+<button onclick="poser('Prix du riz à Ouaga')">Prix du Riz</button>
+<button onclick="poser('C’est quoi le FESPACO ?')">FESPACO</button>
+<button onclick="poser('Qui est Floby ?')">Floby</button>
+<button onclick="poser('Qui est Thomas Sankara ?')">Sankara</button>
+</div>
+<div id="chat"></div>
+<div id="zone"><input id="q" placeholder="Pose ta question..." onkeypress="if(event.key==='Enter') envoyer()"><button id="mic" onclick="parler()">🎤</button><button id="btn" onclick="envoyer()">➤</button></div>
+<script>
+let mode='normal';
+let nom=localStorage.getItem('fasoNom')||'';
+let chat=document.getElementById('chat');
+function setMode(m){mode=m;['mNormal','mTrad','mPrix','mCulture','mGriot','mSankara'].forEach(id=>document.getElementById(id).classList.remove('active'));document.getElementById(m==='normal'?'mNormal':m==='trad'?'mTrad':m==='prix'?'mPrix':m==='culture'?'mCulture':m==='griot'?'mGriot':'mSankara').classList.add('active');}
+function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+function dire(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u);}catch(e){}}
+if(nom){document.getElementById('hello').innerText='Salut '+nom+' ! 🇧🇫 LOT 2 : Traduction • Prix • Culture';}
+addMsg((nom?'Salut '+nom+' ! 👋\n\n':'Salut ! 👋\n\n')+'Je suis FASO AI V3 - LOT 2.\n\n🌍 Traduction : 20 mots en Mooré / Dioula / Fulfuldé\n🛒 Prix Marché : Riz, maïs, tomate, oignon, essence à Ouaga\n🎭 Culture : FESPACO, Warba, Floby, Smarty, masques\n🎤 Griot + ✊ Sankara toujours là\n\nTeste : "Prix du riz" ou "Traduis Merci en Dioula"','ai');
+function poser(x){document.getElementById('q').value=x;envoyer();}
+function reponse(q){
+let l=q.toLowerCase();
+let trad={'bonjour':'Bonjour :\n- Mooré : Ne y yibeogo\n- Dioula : I ni sogoma\n- Fulfuldé : Jam waali','merci':'Merci :\n- Mooré : Barka\n- Dioula : I ni ce\n- Fulfuldé : A jaaraama','au revoir':'Au revoir :\n- Mooré : Naan kèng yé\n- Dioula : K’an ben','comment ça va':'Comment ça va ?\n- Mooré : Laafi bala ?\n- Dioula : I ka kene wa ?','oui':'Oui :\n- Mooré : Yo\n- Dioula : Ow','non':'Non :\n- Mooré : Ayo\n- Dioula : Ayi','maman':'Maman :\n- Mooré : Ma\n- Dioula : Ba','papa':'Papa :\n- Mooré : Ba\n- Dioula : Fa','eau':'Eau :\n- Mooré : Koom\n- Dioula : Ji','manger':'Manger :\n- Mooré : Di\n- Dioula : Dumu','viens':'Viens :\n- Mooré : Wa\n- Dioula : Na','maison':'Maison :\n- Mooré : Zak\n- Dioula : So','argent':'Argent :\n- Mooré : Ligdi\n- Dioula : Wari','ami':'Ami :\n- Mooré : Zoaba\n- Dioula : Terike','amour':'Amour :\n- Mooré : Nonglem\n- Dioula : Kanuya','enfant':'Enfant :\n- Mooré : Biiga\n- Dioula : Den','soleil':'Soleil :\n- Mooré : Wintog\n- Dioula : Tile','nuit':'Nuit :\n- Mooré : Yungo\n- Dioula : Su','bienvenue':'Bienvenue :\n- Mooré : Ne y yibeogo\n- Dioula : I ni se','pardon':'Pardon :\n- Mooré : Yaa yé\n- Dioula : Yafa'};
+for(let k in trad){if(l.includes(k)) return trad[k];}
+if(l.includes('prix')||l.includes('riz')||l.includes('maïs')||l.includes('tomate')||l.includes('oignon')||l.includes('essence')){
+if(l.includes('riz')) return '🛒 PRIX DU RIZ À OUAGA (Rood Woko) :\n- Riz local : 500 - 600 FCFA / kg\n- Riz importé : 600 - 750 FCFA / kg\n\nAstuce : Achète le matin, c’est moins cher.';
+if(l.includes('maïs')||l.includes('mais')) return '🛒 PRIX DU MAÏS À OUAGA :\n- Maïs grain : 250 - 350 FCFA / kg\n- Maïs frais : 100 - 200 FCFA / épi';
+if(l.includes('tomate')) return '🛒 PRIX TOMATE À OUAGA :\n- Tomate : 300 - 500 FCFA / tas\n- En saison, ça descend à 200 FCFA.';
+if(l.includes('oignon')) return '🛒 PRIX OIGNON À OUAGA :\n- Oignon : 400 - 600 FCFA / kg\n- Oignon local de Kaya, très bon.';
+if(l.includes('essence')) return '⛽ ESSENCE À OUAGA :\n- Super : environ 850 FCFA / litre\n- Gasoil : environ 850 FCFA / litre\n\nVérifie à la station, ça peut changer.';
+return '🛒 PRIX DU MARCHÉ À OUAGA - Rood Woko / Sankar Yaar :\n- Riz : 550 FCFA / kg\n- Maïs : 300 FCFA / kg\n- Tomate : 400 FCFA / tas\n- Oignon : 500 FCFA / kg\n- Essence : 850 FCFA / litre\n\nDemande-moi : "Prix du riz" pour le détail.';
+}
+if(l.includes('fespaco')) return '🎭 FESPACO : Festival Panafricain du Cinéma de Ouagadougou.\n\nC’est le plus grand festival de cinéma d’Afrique. Tous les 2 ans à Ouaga. Les meilleurs films africains viennent ici. C’est notre fierté !';
+if(l.includes('floby')) return '🎵 Floby, le Baba National !\nChanteur burkinabè, roi du coupé-décalé et de l’afro-zouk. Chansons : "Tu me connais", "Wend Panga". Tout Ouaga connaît Floby !';
+if(l.includes('smarty')) return '🎤 Smarty, ex-membre de Yeleen. Rappeur et chanteur burkinabè, voix très forte. Chansons : "Le chapeau du chef", "Au nom du peuple". Un grand artiste du Faso.';
+if(l.includes('warba')||l.includes('masque')||l.includes('griot')) return '🎭 CULTURE FASO :\n- Warba : Danse traditionnelle moaga\n- Masques : Masques Bobo, Mossi, utilisés pour les cérémonies\n- Griots : Conteurs, ils racontent l’histoire du village en chantant.\n\nC’est notre mémoire.';
+if(l.includes('sankara')){if(mode==='sankara') return 'Mon frère, écoute-moi bien. ✊\n\nJe suis Thomas Sankara. La patrie ou la mort, nous vaincrons !\n\nUn peuple qui se lève, personne ne peut l’arrêter.';return 'Thomas Sankara (1949-1987), père de la révolution burkinabè. Président 1983-1987. Il a renommé Haute-Volta en Burkina Faso = Pays des Hommes Intègres. Lutte contre la corruption, pour les femmes, l’éducation. 🇧🇫';}
+if(mode==='griot') return 'Mon fils, écoute bien cette histoire... 👴🏾\n\nAutrefois, au pays des Hommes Intègres, on disait : "Un seul doigt ne peut pas ramasser un caillou."\n\nTa question : "'+q+'"\n\nLa sagesse du village : Travaille, sois patient, respecte tes parents.';
+if(mode==='sankara') return 'Camarade, écoute-moi. ✊\n\nSur "'+q+'", je te dis : Un Burkinabè ne baisse jamais la tête. Il se lève, il travaille.\n\nLa patrie ou la mort, nous vaincrons !';
+if(mode==='trad') return 'Mode Traduction 🌍\n\nDis-moi : "Traduis Bonjour en Mooré" ou "Traduis Merci en Dioula". Je connais 20 mots : Bonjour, Merci, Maman, Papa, Eau, Manger, Maison, Argent, Ami, Amour, Enfant, Soleil, Nuit, etc.';
+if(mode==='prix') return 'Mode Prix Marché 🛒\n\nDemande-moi : "Prix du riz", "Prix du maïs", "Prix de la tomate", "Prix de l’essence" à Ouaga.';
+if(mode==='culture') return 'Mode Culture 🎭\n\nDemande-moi : "C’est quoi le FESPACO ?", "Qui est Floby ?", "C’est quoi le Warba ?"';
+return 'Bonne question, '+(nom||'mon frère')+' ! 🇧🇫\n\nSur "'+q+'", au Burkina on réussit avec : courage, patience, travail.\n\nDis-moi plus de détails, je t’aide mieux. Essaie Mode Traduction, Prix Marché ou Culture.';
+}
+function envoyer(){let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';let r=reponse(q);addMsg(r,'ai');dire(r);}
+function parler(){try{let R=new (window.SpeechRecognition||window.webkitSpeechRecognition)();R.lang='fr-FR';R.onresult=(e)=>{document.getElementById('q').value=e.results[0][0].transcript;envoyer();};R.start();addMsg('🎤 Je t’écoute... parle !','ai');}catch(e){addMsg('Ton téléphone ne supporte pas encore la voix. Écris ta question.','ai');}}
+</script>
+</body>
+</html>
