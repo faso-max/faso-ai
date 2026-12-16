@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Faso AI V2 🇧🇫</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#0f0f0f;color:#fff;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(90deg,#009739,#EF2B2D,#FCDC00);padding:16px;text-align:center}
+header h1{font-size:26px;text-shadow:0 2px 5px #000}
+#modes{display:flex;gap:8px;overflow-x:auto;padding:10px}
+#modes button{white-space:nowrap;background:#222;color:#FCDC00;border:1px solid #444;padding:8px 12px;border-radius:20px;font-size:13px}
+#modes button.active{background:#EF2B2D;color:#fff}
+#sug{display:flex;gap:8px;overflow-x:auto;padding:0 10px 10px}
+#sug button{white-space:nowrap;background:#1a1a1a;color:#fff;border:1px solid #333;padding:8px 12px;border-radius:20px;font-size:13px}
+#chat{flex:1;overflow-y:auto;padding:15px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:12px 14px;border-radius:15px;line-height:1.5;font-size:15px;white-space:pre-wrap}
+.user{background:#009739;align-self:flex-end}
+.ai{background:#1e1e1e;border:1px solid #333;align-self:flex-start}
+#zone{display:flex;gap:8px;padding:12px;background:#1a1a1a}
+#q{flex:1;padding:13px;border-radius:25px;border:none;outline:none;font-size:15px}
+#btn,#mic{background:#EF2B2D;color:#fff;border:none;padding:0 18px;border-radius:25px;font-weight:bold;font-size:16px}
+#mic{background:#009739}
+</style>
+</head>
+<body>
+<header><h1>🇧🇫 FASO AI V2</h1><p id="hello">Ton assistant • Voix • Mémoire • Griot • Sankara</p></header>
+<div id="modes">
+<button id="mNormal" class="active" onclick="setMode('normal')">Normal</button>
+<button id="mGriot" onclick="setMode('griot')">🎤 Mode Griot</button>
+<button id="mSankara" onclick="setMode('sankara')">✊ Débat Sankara</button>
+<button id="mTrad" onclick="setMode('trad')">🌍 Traduction</button>
+</div>
+<div id="sug">
+<button onclick="poser('Qui est Thomas Sankara ?')">Sankara</button>
+<button onclick="poser('Traduis Bonjour en Mooré')">Bonjour en Mooré</button>
+<button onclick="poser('Comment faire du tô ?')">Recette Tô</button>
+<button onclick="poser('Idée business à Ouaga avec 10000 FCFA')">Business 10000</button>
+<button onclick="poser('Comment tu t’appelles ?')">Tu t’appelles ?</button>
+</div>
+<div id="chat"></div>
+<div id="zone"><input id="q" placeholder="Pose ta question ou appuie sur 🎤..." onkeypress="if(event.key==='Enter') envoyer()"><button id="mic" onclick="parler()">🎤</button><button id="btn" onclick="envoyer()">➤</button></div>
+<script>
+let mode='normal';
+let nom=localStorage.getItem('fasoNom')||'';
+let chat=document.getElementById('chat');
+function setMode(m){mode=m;['mNormal','mGriot','mSankara','mTrad'].forEach(id=>document.getElementById(id).classList.remove('active'));document.getElementById(m==='normal'?'mNormal':m==='griot'?'mGriot':m==='sankara'?'mSankara':'mTrad').classList.add('active');}
+function addMsg(t,c){let d=document.createElement('div');d.className='msg '+c;d.innerText=t;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d;}
+function dire(t){try{let u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';speechSynthesis.speak(u);}catch(e){}}
+if(!nom){setTimeout(()=>{let n=prompt('Salut ! C’est Faso AI. C’est quoi ton prénom ? Je vais m’en souvenir.');if(n){nom=n;localStorage.setItem('fasoNom',n);document.getElementById('hello').innerText='Salut '+n+' ! 🇧🇫';}},500);}
+else{document.getElementById('hello').innerText='Salut '+nom+' ! 🇧🇫';}
+addMsg((nom?'Salut '+nom+' ! 👋\n\n':'Salut ! 👋\n\n')+'Je suis FASO AI V2.\n\n🎤 Appuie sur le micro pour parler\n🧠 Je me souviens de ton prénom\n🎤 Mode Griot = je raconte comme un sage\n✊ Débat Sankara = je parle comme Sankara\n🌍 Traduction = je traduis en Mooré / Dioula\n\nPose-moi une question !','ai');
+function poser(x){document.getElementById('q').value=x;envoyer();}
+function reponse(q){
+let l=q.toLowerCase();
+if(l.includes('comment tu')||l.includes('ton nom')) return 'Je m’appelle Faso AI, fils du Faso, créé à Ouaga. Et toi, '+(nom||'mon frère')+', tu es mon boss ! 🇧🇫';
+if(l.includes('sankara')){if(mode==='sankara') return 'Mon frère, écoute-moi bien. ✊\n\nJe suis Thomas Sankara. Je ne suis pas venu pour être riche. Je suis venu pour que le Burkinabè lève la tête.\n\nLa patrie ou la mort, nous vaincrons !\n\nUn peuple qui se lève, personne ne peut l’arrêter. Alors lève-toi, travaille, sois digne. C’est ça, la révolution.';return 'Thomas Sankara (1949-1987) est le père de la révolution burkinabè. Président de 1983 à 1987, il a changé le nom Haute-Volta en Burkina Faso = Pays des Hommes Intègres. Il a lutté contre la corruption, pour les femmes, pour l’éducation, pour que le Burkina soit debout. 🇧🇫';}
+if(l.includes('bonjour')&&l.includes('moor')) return 'Bonjour en Mooré = "Ne y yibeogo" (né y yibéogo).\n\nMerci = "Barka"\nComment ça va ? = "Laafi bala ?"';
+if(l.includes('merci')&&l.includes('moor')) return 'Merci en Mooré = "Barka".\nEn Dioula = "I ni ce".';
+if(l.includes('traduis')||l.includes('traduction')){if(l.includes('bonjour')) return 'Bonjour :\n- Mooré : Ne y yibeogo\n- Dioula : I ni sogoma\n- Fulfuldé : Jam waali';if(l.includes('merci')) return 'Merci :\n- Mooré : Barka\n- Dioula : I ni ce';return 'Dis-moi un mot à traduire. Exemple : "Traduis Bonjour en Mooré"';}
+if(l.includes('tô')||l.includes('to ')) return 'Recette du Tô :\n1. Fais bouillir de l’eau avec un peu de potasse\n2. Verse la farine de mil / maïs / sorgho petit à petit\n3. Tourne fort avec le spatule, sans grumeaux\n4. Laisse cuire 10 min, forme des boules\n5. Mange avec sauce gombo, sauce feuille ou sauce arachide. Bon appétit ! 😋';
+if(l.includes('business')||l.includes('10000')) return 'Avec 10.000 FCFA à Ouaga :\n1. Vente d’eau fraîche / jus devant une école\n2. Vente de beignets le matin à Gounghin\n3. Recharge Orange Money / Moov Money\n\nCommence petit, économise, réinvestis. Dans 3 mois, tu passes à 50.000 FCFA. Tu peux le faire ! 💪';
+if(l.includes('histoire')&&l.includes('burkina')) return 'Histoire du Burkina : Anciennement Haute-Volta. Indépendance en 1960. En 1984, Thomas Sankara le renomme Burkina Faso, Pays des Hommes Intègres. Pays de la résistance, du FESPACO, des masques, des braves. 🇧🇫';
+if(mode==='griot') return 'Mon fils, écoute bien cette histoire... 👴🏾\n\nAutrefois, au pays des Hommes Intègres, on disait : "Un seul doigt ne peut pas ramasser un caillou."\n\nTa question : "'+q+'"\n\nLa réponse du sage : Travaille, sois patient, respecte tes parents, et le Faso te récompensera. C’est la sagesse de nos ancêtres.';
+if(mode==='sankara') return 'Camarade, écoute-moi. ✊\n\nSur "'+q+'", je te dis : Un Burkinabè ne baisse jamais la tête. Il se lève, il travaille, il construit son pays lui-même.\n\nLa patrie ou la mort, nous vaincrons !';
+if(mode==='trad') return 'Mode Traduction activé 🌍\n\nDis-moi : "Traduis Bonjour en Mooré" ou "Traduis Merci en Dioula" et je te traduis.';
+return 'Bonne question, '+(nom||'mon frère')+' ! 🇧🇫\n\nSur "'+q+'", voilà ce que je pense : Au Burkina, on réussit avec 3 choses : courage, patience, et travail.\n\nDis-moi plus de détails, je t’aide mieux. Tu veux que je t’explique en Mode Griot ou en Débat Sankara ?';
+}
+function envoyer(){let inp=document.getElementById('q');let q=inp.value.trim();if(!q)return;addMsg(q,'user');inp.value='';let r=reponse(q);let a=addMsg(r,'ai');dire(r);}
+function parler(){try{let R=new (window.SpeechRecognition||window.webkitSpeechRecognition)();R.lang='fr-FR';R.onresult=(e)=>{document.getElementById('q').value=e.results[0][0].transcript;envoyer();};R.start();addMsg('🎤 Je t’écoute... parle !','ai');}catch(e){addMsg('Ton téléphone ne supporte pas encore la voix. Écris ta question, je réponds à voix haute.','ai');}}
+</script>
+</body>
+</html>
